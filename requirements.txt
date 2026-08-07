@@ -1,4 +1,8 @@
-streamlit
+fastapi
+uvicorn[standard]
 psycopg2-binary
-pandas
-pymongo
+python-jose[cryptography]
+bcrypt
+python-dotenv
+reportlab
+python-docx

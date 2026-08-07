@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Авиационное событие</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f4f6fa;
+      color: #1a2340;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 2px solid #0b3d91;
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(11,61,145,0.08);
+    }
+
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-logo { font-size: 26px; }
+    .header-title { font-size: 18px; font-weight: 700; color: #0b3d91; }
+    .header-subtitle { font-size: 12px; color: #8899bb; margin-top: 2px; }
+    .header-badge {
+      background: #e8eef8;
+      color: #0b3d91;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .steps {
+      display: flex;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .step-circle {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid #d0d8ea;
+      background: #fff;
+      color: #8899bb;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .step-circle.active {
+      border-color: #0b3d91;
+      background: #0b3d91;
+      color: #fff;
+    }
+
+    .step-circle.done {
+      border-color: #1e8a4a;
+      background: #1e8a4a;
+      color: #fff;
+    }
+
+    .step-label { font-size: 13px; color: #8899bb; font-weight: 500; }
+    .step-label.active { color: #0b3d91; font-weight: 600; }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      background: #d0d8ea;
+      margin: 0 8px;
+      transition: background 0.3s;
+    }
+
+    .step-line.done { background: #1e8a4a; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e0e6f0;
+      border-radius: 12px;
+      padding: 36px;
+      box-shadow: 0 2px 16px rgba(11,61,145,0.06);
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0b3d91;
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      color: #8899bb;
+      margin-bottom: 28px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .choice-btn {
+      border: 2px solid #e0e6f0;
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+    }
+
+    .choice-btn:hover {
+      border-color: #0b3d91;
+      background: #f0f4ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(11,61,145,0.1);
+    }
+
+    .choice-btn .icon { font-size: 40px; margin-bottom: 12px; }
+    .choice-btn .title { font-size: 16px; font-weight: 700; color: #0b3d91; }
+    .choice-btn .desc { font-size: 13px; color: #8899bb; margin-top: 6px; }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #4a5568;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid #d0d8ea;
+      border-radius: 8px;
+      color: #1a2340;
+      font-size: 14px;
+      padding: 11px 14px;
+      outline: none;
+      font-family: inherit;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #0b3d91;
+      box-shadow: 0 0 0 3px rgba(11,61,145,0.08);
+    }
+
+    textarea { resize: vertical; min-height: 100px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #d0d8ea;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border 0.2s;
+    }
+
+    .checkbox-wrap:hover { border-color: #0b3d91; }
+
+    .checkbox-wrap input[type="checkbox"] {
+      width: 17px; height: 17px;
+      cursor: pointer;
+      accent-color: #0b3d91;
+    }
+
+    .checkbox-wrap span { font-size: 14px; color: #1a2340; }
+
+    .divider {
+      height: 1px;
+      background: #e8eef8;
+      margin: 24px 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #0b3d91;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #0d47a1; box-shadow: 0 4px 12px rgba(11,61,145,0.25); }
+    .btn-primary:disabled { background: #8899bb; cursor: not-allowed; box-shadow: none; }
+
+    .btn-secondary {
+      background: #f4f6fa;
+      color: #4a5568;
+      border: 1.5px solid #d0d8ea;
+    }
+
+    .btn-secondary:hover { background: #e8eef8; }
+
+    .btn-export {
+      flex: none;
+      padding: 10px 20px;
+      background: #fff;
+      color: #0b3d91;
+      border: 1.5px solid #0b3d91;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-export:hover { background: #f0f4ff; }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .alert-error { background: #fff2f2; border: 1px solid #ffcdd2; color: #c62828; }
+    .alert-success { background: #f0fff4; border: 1px solid #c8e6c9; color: #1e8a4a; }
+
+    .success-icon { font-size: 56px; margin-bottom: 16px; }
+    .success-title { font-size: 22px; font-weight: 700; color: #0b3d91; margin-bottom: 8px; }
+    .success-sub { font-size: 14px; color: #8899bb; margin-bottom: 28px; }
+
+    .export-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <span class="header-logo">✈️</span>
+    <div>
+      <div class="header-title">Авиационное событие</div>
+      <div class="header-subtitle">Система регистрации событий</div>
+    </div>
+  </div>
+  <span class="header-badge">Авиационный портал</span>
+</header>
+
+<div class="container">
+
+  <div class="steps" id="steps">
+    <div class="step">
+      <div class="step-circle active" id="sc0">1</div>
+      <span class="step-label active" id="sl0">Тип</span>
+    </div>
+    <div class="step-line" id="line0"></div>
+    <div class="step">
+      <div class="step-circle" id="sc1">2</div>
+      <span class="step-label" id="sl1">Данные</span>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step">
+      <div class="step-circle" id="sc2">3</div>
+      <span class="step-label" id="sl2">Готово</span>
+    </div>
+  </div>
+
+  <!-- Шаг 0: Выбор -->
+  <div class="screen active" id="screen0">
+    <div class="card">
+      <div class="card-title">Тип события</div>
+      <div class="card-subtitle">Выберите тип авиационного события для регистрации</div>
+      <div class="choice-grid">
+        <div class="choice-btn" onclick="selectType('anv')">
+          <div class="icon">🚨</div>
+          <div class="title">АНВ</div>
+          <div class="desc">Акт незаконного вмешательства</div>
+        </div>
+        <div class="choice-btn" onclick="selectType('other')">
+          <div class="icon">📋</div>
+          <div class="title">Авиационное событие</div>
+          <div class="desc">Авиационное происшествие</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- АНВ -->
+  <div class="screen" id="screen-anv">
+    <div class="card">
+      <div class="card-title">АНВ — Акт незаконного вмешательства</div>
+      <div class="card-subtitle">Заполните все обязательные поля</div>
+      <div id="alert-anv" class="alert"></div>
+      <div class="form-group">
+        <label>Номер АНВ</label>
+        <div style="padding:11px 14px; background:#f4f6fa; border:1.5px solid #d0d8ea;
+                    border-radius:8px; font-size:14px; color:#8899bb;">
+          Присваивается автоматически
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Дата *</label>
+          <input type="date" id="anv-date"/>
+        </div>
+        <div class="form-group">
+          <label>Время *</label>
+          <input type="time" id="anv-time"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Место</label>
+        <input type="text" id="anv-place" placeholder="Укажите место оповещения"/>
+      </div>
+      <div class="form-group">
+        <label>Краткое описание *</label>
+        <textarea id="anv-desc" placeholder="Опишите событие..."></textarea>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goBack()">← Назад</button>
+        <button class="btn btn-primary" id="anv-btn" onclick="submitANV()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Другое -->
+  <div class="screen" id="screen-other">
+    <div class="card">
+      <div class="card-title">Авиационное событие</div>
+      <div class="card-subtitle">Заполните данные о происшествии</div>
+      <div id="alert-other" class="alert"></div>
+      <div class="row">
+        <div class="form-group">
+          <label>Район *</label>
+          <input type="text" id="other-district" placeholder="Район"/>
+        </div>
+        <div class="form-group">
+          <label>Эксплуатант *</label>
+          <input type="text" id="other-operator" placeholder="Эксплуатант"/>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Авиакомпания</label>
+          <input type="text" id="other-airline" placeholder="Авиакомпания"/>
+        </div>
+        <div class="form-group">
+          <label>Тип ВС *</label>
+          <input type="text" id="other-aircraft" placeholder="Тип ВС"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Причина</label>
+        <select id="other-cause">
+          <option value="тех. причина">Тех. причина</option>
+          <option value="окружающая среда">Окружающая среда</option>
+          <option value="человеческий фактор">Человеческий фактор</option>
+          <option value="другое">Другое</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Краткое описание *</label>
+        <textarea id="other-desc" placeholder="Опишите событие..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="other-pso"/>
+          <span>Проводилось ли ПСО?</span>
+        </label>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="goBack()">← Назад</button>
+        <button class="btn btn-primary" onclick="submitOther()">Далее →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ПСО -->
+  <div class="screen" id="screen-pso">
+    <div class="card">
+      <div class="card-title">Поисково-спасательная операция</div>
+      <div class="card-subtitle">Укажите данные проведённого ПСО</div>
+      <div id="alert-pso" class="alert"></div>
+      <div class="form-group">
+        <label>Стадия</label>
+        <select id="pso-status">
+          <option value="Неопределенный">Неопределенный</option>
+          <option value="Тревога">Тревога</option>
+          <option value="Бедствие">Бедствие</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Задействованные средства *</label>
+        <textarea id="pso-means" placeholder="Перечислите задействованные средства..."></textarea>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>SAR *</label>
+          <input type="text" id="pso-sar" placeholder="SAR"/>
+        </div>
+        <div class="form-group">
+          <label>Штаб *</label>
+          <input type="text" id="pso-hq" placeholder="Штаб"/>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Время создания штаба</label>
+          <input type="datetime-local" id="pso-created"/>
+        </div>
+        <div class="form-group">
+          <label>Время завершения ПСО</label>
+          <input type="datetime-local" id="pso-ended"/>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="showScreen('screen-other')">← Назад</button>
+        <button class="btn btn-primary" onclick="submitPSO()">Сохранить ПСО</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Успех -->
+  <div class="screen" id="screen-success">
+    <div class="card" style="text-align:center; padding:56px 36px;">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Событие сохранено</div>
+      <div id="success-num-wrap" style="display:none; margin-bottom:12px;">
+        <span style="font-size:13px; color:#8899bb;">Присвоен номер АНВ: </span>
+        <span id="success-num" style="font-size:20px; font-weight:700; color:#0b3d91;"></span>
+      </div>
+      <div class="success-sub">Данные успешно записаны в базу данных</div>
+      <div class="export-group">
+        <button class="btn-export" onclick="exportFile('pdf')">⬇ Скачать PDF</button>
+        <button class="btn-export" onclick="exportFile('word')">⬇ Скачать Word</button>
+      </div>
+      <button class="btn btn-primary" style="max-width:240px; margin:0 auto;" onclick="reset()">
+        + Новое событие
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentEventId = null;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function setStep(step) {
+    for (let i = 0; i < 3; i++) {
+      const c = document.getElementById('sc' + i);
+      const l = document.getElementById('sl' + i);
+      c.className = 'step-circle';
+      l.className = 'step-label';
+      if (i < step) { c.classList.add('done'); c.textContent = '✓'; }
+      else if (i === step) { c.classList.add('active'); l.classList.add('active'); }
+      else { c.textContent = i + 1; }
+    }
+    for (let i = 0; i < 2; i++) {
+      const line = document.getElementById('line' + i);
+      line.className = 'step-line' + (i < step ? ' done' : '');
+    }
+  }
+
+  function selectType(type) {
+    setStep(1);
+    showScreen(type === 'anv' ? 'screen-anv' : 'screen-other');
+  }
+
+  function goBack() { setStep(0); showScreen('screen0'); }
+
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.className = `alert alert-${type}`;
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 4000);
+  }
+
+  async function submitANV() {
+    const desc = document.getElementById('anv-desc').value.trim();
+    const date = document.getElementById('anv-date').value;
+    const time = document.getElementById('anv-time').value;
+    if (!desc) { showAlert('alert-anv', 'Заполните описание', 'error'); return; }
+    const btn = document.getElementById('anv-btn');
+    btn.disabled = true; btn.textContent = 'Сохраняем...';
+    try {
+      const res = await fetch('/submit/anv', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ as_date: date, as_time: time, place: document.getElementById('anv-place').value, description: desc }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentEventId = data.event_id;
+        document.getElementById('success-num').textContent = data.num_as;
+        document.getElementById('success-num-wrap').style.display = 'block';
+        setStep(2);
+        showScreen('screen-success');
+      }
+    } catch { showAlert('alert-anv', 'Ошибка сервера', 'error'); }
+    btn.disabled = false; btn.textContent = 'Сохранить';
+  }
+
+  async function submitOther() {
+    const district = document.getElementById('other-district').value.trim();
+    const operator = document.getElementById('other-operator').value.trim();
+    const aircraft = document.getElementById('other-aircraft').value.trim();
+    const desc = document.getElementById('other-desc').value.trim();
+    if (!district || !operator || !aircraft || !desc) {
+      showAlert('alert-other', 'Заполните все обязательные поля', 'error'); return;
+    }
+    try {
+      const res = await fetch('/submit/other', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          district, operator,
+          airline: document.getElementById('other-airline').value,
+          aircraft_type: aircraft,
+          cause: document.getElementById('other-cause').value,
+          pso_required: document.getElementById('other-pso').checked,
+          description: desc,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        currentEventId = data.event_id;
+        if (data.pso_required) { window.location.href = '/pso'; }
+        else { setStep(2); showScreen('screen-success'); }
+      }
+    } catch { showAlert('alert-other', 'Ошибка сервера', 'error'); }
+  }
+
+  async function submitPSO() {
+    const means = document.getElementById('pso-means').value.trim();
+    const sar = document.getElementById('pso-sar').value.trim();
+    const hq = document.getElementById('pso-hq').value.trim();
+    if (!means || !sar || !hq) { showAlert('alert-pso', 'Заполните все поля', 'error'); return; }
+    try {
+      const res = await fetch('/submit/pso', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          as_event_id: currentEventId,
+          pso_status: document.getElementById('pso-status').value,
+          engaged_means: means, sar, headquarters: hq,
+          time_created: document.getElementById('pso-created').value,
+          time_ended: document.getElementById('pso-ended').value,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) { setStep(2); showScreen('screen-success'); }
+    } catch { showAlert('alert-pso', 'Ошибка сервера', 'error'); }
+  }
+
+  function exportFile(format) {
+    if (!currentEventId) return;
+    window.open(`/export/${format}/${currentEventId}`, '_blank');
+  }
+
+  function reset() {
+    currentEventId = null;
+    document.getElementById('success-num-wrap').style.display = 'none';
+    setStep(0);
+    document.querySelectorAll('input:not([type=checkbox])').forEach(el => el.value = '');
+    document.querySelectorAll('textarea').forEach(el => el.value = '');
+    document.querySelectorAll('input[type=checkbox]').forEach(el => el.checked = false);
+    showScreen('screen0');
+  }
+</script>
+</body>
+</html>
